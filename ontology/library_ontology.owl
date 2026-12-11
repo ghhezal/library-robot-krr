@@ -1,0 +1,331 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rdf:RDF xmlns="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" xml:base="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#">
+  <owl:Ontology rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot">
+    <rdfs:label xml:lang="en">Library Robot KRR Ontology</rdfs:label>
+    <rdfs:comment xml:lang="en">Library Robot Knowledge Representation &amp; Reasoning (KRR) Ontology extracted from PW2 Python codebase. Models crisp library entities (Entity -&gt; Item/Location/Agent), object/data properties, production rules (from production_rules.json), and fuzzy membership definitions &amp; IF-THEN rules (from fuzzy.py and fuzzy_rules.json) as OWL 2 DL compatible annotations for Protégé 5.6.9 / HermiT.
+
+Production Rules (production_rules.json):
+- IF OnTable THEN NeedsSorting
+- IF NeedsSorting THEN RequiresCollection
+- IF Borrowed THEN Unavailable
+- IF ReservedFor THEN Reserved
+- IF OnShelf AND NotBorrowed AND NotReserved THEN Available
+- IF InLibrary AND RobotAtBook AND EmptyHanded AND NotBorrowed THEN CanPickUp
+- IF RequiresCollection AND CanPickUp THEN ReadyToSort
+- IF Holding AND RobotAtShelf THEN CanPlace</rdfs:comment>
+  </owl:Ontology>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Entity">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdfs:comment xml:lang="en">Root domain class for all library entities.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Item">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Entity"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Agent"/>
+    <rdfs:comment xml:lang="en">Physical or cataloged items in the library.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Entity"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Item"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Agent"/>
+    <rdfs:comment xml:lang="en">Physical locations in the library with 2D coordinates (x, y).</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Agent">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Entity"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Item"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <rdfs:comment xml:lang="en">Autonomous or human actors in the library.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Item"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <rdfs:comment xml:lang="en">A book in the library catalog.
+Fuzzy Book Collection Rules (fuzzy_rules.json; defuzzification outputs: high=90.0, medium=55.0, low=20.0):
+- IF priority=high AND distance=near THEN collection_score=high (90.0)
+- IF priority=high AND distance=medium THEN collection_score=high (90.0)
+- IF priority=high AND distance=far THEN collection_score=medium (55.0)
+- IF priority=medium AND distance=near THEN collection_score=high (90.0)
+- IF priority=medium AND distance=medium THEN collection_score=medium (55.0)
+- IF priority=medium AND distance=far THEN collection_score=low (20.0)
+- IF priority=low AND distance=near THEN collection_score=medium (55.0)
+- IF priority=low AND distance=medium THEN collection_score=low (20.0)
+- IF priority=low AND distance=far THEN collection_score=low (20.0)</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Item"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">A physical copy of a library book.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table"/>
+    <rdfs:comment xml:lang="en">A room in the library.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table"/>
+    <rdfs:comment xml:lang="en">A library bookshelf with capacity, current load, and fullness ratio.
+Fuzzy Shelf Selection Rules (fuzzy_rules.json; defuzzification outputs: suitable=90.0, acceptable=60.0, avoid=10.0):
+- IF capacity=low THEN shelf_score=suitable (90.0)
+- IF capacity=medium THEN shelf_score=acceptable (60.0)
+- IF capacity=almost_full THEN shelf_score=avoid (10.0)
+- IF capacity=full THEN shelf_score=avoid (10.0)</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:comment xml:lang="en">A library table where returned or unsorted books may be placed.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Agent"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot"/>
+    <rdfs:comment xml:lang="en">A library patron who can borrow or reserve books.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot">
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Agent"/>
+    <owl:disjointWith rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <rdfs:comment xml:lang="en">An autonomous library robot that moves between locations, picks up, and sorts books.</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#locatedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <rdfs:comment xml:lang="en">Physical library location of a book (from ontology.py / kb.book_locations).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#onShelf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#locatedAt"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#contains"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:comment xml:lang="en">Indicates a book is placed on a specific shelf (from kb.on_shelf / OnShelf).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#contains">
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#onShelf"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Inverse of onShelf; indicates a shelf holds a book (from ontology.py).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#holds">
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Indicates a table currently holds a book (from ontology.py).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasCopy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#isCopyOf"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <rdfs:comment xml:lang="en">Links a book to its physical copy (from ontology.py / kb.book_copies).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#isCopyOf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasCopy"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Inverse of hasCopy; links a BookCopy to its parent Book (from ontology.py).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#borrowedBy">
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#borrows"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <rdfs:comment xml:lang="en">Links a book to the user currently borrowing it (from kb.borrowed_by / BorrowedBy).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#borrows">
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#borrowedBy"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Inverse of borrowedBy; links a user to a borrowed book (from ontology.py).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#reservedFor">
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#reserves"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <rdfs:comment xml:lang="en">Links a book to the user who reserved it (from kb.reserved_for / ReservedFor).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#reserves">
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#reservedFor"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Inverse of reservedFor; links a user to a reserved book (from ontology.py).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#at">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <rdfs:comment xml:lang="en">Current physical location of the robot (from kb.robot_location / At).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#holding">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:comment xml:lang="en">Book currently held by the robot (from kb.robot_holding / Holding).</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasPriorityScore">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment xml:lang="en">Crisp priority score of a book (from kb.book_priority / PriorityOf).
+Fuzzy Linguistic Variable 'priority' (fuzzy.py fuzzify_priority):
+- low: trapezoidal(-1, 0, 2, 4)
+- medium: triangular(2, 5, 8)
+- high: trapezoidal(6, 8, 10, 11)
+&lt;fuzzyOwl2 fuzzyType="datatype"&gt;
+  &lt;Datatype type="trapezoidal" name="PriorityLow" a="-1" b="0" c="2" d="4"/&gt;
+  &lt;Datatype type="triangular" name="PriorityMedium" a="2" b="5" c="8"/&gt;
+  &lt;Datatype type="trapezoidal" name="PriorityHigh" a="6" b="8" c="10" d="11"/&gt;
+&lt;/fuzzyOwl2&gt;</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasDistanceFromRobot">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:comment xml:lang="en">Euclidean distance from Robot1's current location to the book's location (from kb.DistanceToBook).
+Fuzzy Linguistic Variable 'distance' (fuzzy.py fuzzify_distance):
+- near: trapezoidal(-1, 0, 3, 6)
+- medium: triangular(4, 9, 14)
+- far: trapezoidal(12, 15, 20, 100)
+&lt;fuzzyOwl2 fuzzyType="datatype"&gt;
+  &lt;Datatype type="trapezoidal" name="DistanceNear" a="-1" b="0" c="3" d="6"/&gt;
+  &lt;Datatype type="triangular" name="DistanceMedium" a="4" b="9" c="14"/&gt;
+  &lt;Datatype type="trapezoidal" name="DistanceFar" a="12" b="15" c="20" d="100"/&gt;
+&lt;/fuzzyOwl2&gt;</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasLocationStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:comment xml:lang="en">Location or status string from kb.book_locations (e.g., 'Shelf1', 'Table1', 'Borrowed').</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasShelfCapacity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment xml:lang="en">Maximum number of books a shelf can hold (from kb.shelf_capacity / ShelfCapacity).</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasShelfLoad">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment xml:lang="en">Current number of books on a shelf (from kb.ShelfLoad).</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasFullness">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:comment xml:lang="en">Normalized shelf fullness ratio in [0.0, 1.0] = min(1.0, ShelfLoad / ShelfCapacity) (from kb.ShelfFullness).
+Fuzzy Linguistic Variable 'capacity' (fuzzy.py fuzzify_capacity):
+- low: trapezoidal(-0.1, 0.0, 0.2, 0.45)
+- medium: triangular(0.3, 0.55, 0.75)
+- almost_full: triangular(0.65, 0.85, 0.98)
+- full: trapezoidal(0.9, 0.98, 1.0, 1.1)
+&lt;fuzzyOwl2 fuzzyType="datatype"&gt;
+  &lt;Datatype type="trapezoidal" name="CapacityLow" a="-0.1" b="0.0" c="0.2" d="0.45"/&gt;
+  &lt;Datatype type="triangular" name="CapacityMedium" a="0.3" b="0.55" c="0.75"/&gt;
+  &lt;Datatype type="triangular" name="CapacityAlmostFull" a="0.65" b="0.85" c="0.98"/&gt;
+  &lt;Datatype type="trapezoidal" name="CapacityFull" a="0.9" b="0.98" c="1.0" d="1.1"/&gt;
+&lt;/fuzzyOwl2&gt;</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasCoordX">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:comment xml:lang="en">X coordinate of a library location (from kb.location_coords).</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#hasCoordY">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Location"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:comment xml:lang="en">Y coordinate of a library location (from kb.location_coords).</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookA">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <locatedAt rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf1"/>
+    <onShelf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf1"/>
+    <hasCopy rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyA1"/>
+    <hasPriorityScore rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasPriorityScore>
+    <hasLocationStatus rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Shelf1</hasLocationStatus>
+    <hasDistanceFromRobot rdf:datatype="http://www.w3.org/2001/XMLSchema#float">8.94</hasDistanceFromRobot>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookB">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <locatedAt rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table1"/>
+    <hasCopy rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyB1"/>
+    <reservedFor rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Mohamed"/>
+    <hasPriorityScore rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</hasPriorityScore>
+    <hasLocationStatus rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Table1</hasLocationStatus>
+    <hasDistanceFromRobot rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.61</hasDistanceFromRobot>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookC">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Book"/>
+    <hasCopy rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyC1"/>
+    <borrowedBy rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Amine"/>
+    <hasPriorityScore rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasPriorityScore>
+    <hasLocationStatus rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Borrowed</hasLocationStatus>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyA1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <isCopyOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookA"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyB1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <isCopyOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookB"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#CopyC1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookCopy"/>
+    <isCopyOf rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookC"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <contains rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookA"/>
+    <hasShelfCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasShelfCapacity>
+    <hasShelfLoad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasShelfLoad>
+    <hasFullness rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.2</hasFullness>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">4.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">8.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf2">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Shelf"/>
+    <hasShelfCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasShelfCapacity>
+    <hasShelfLoad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</hasShelfLoad>
+    <hasFullness rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.0</hasFullness>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">14.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">8.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table"/>
+    <holds rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookB"/>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">2.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table2">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Table"/>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">10.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">4.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room"/>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room2">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room"/>
+    <hasCoordX rdf:datatype="http://www.w3.org/2001/XMLSchema#float">12.0</hasCoordX>
+    <hasCoordY rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.0</hasCoordY>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Amine">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <borrows rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookC"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Mohamed">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#User"/>
+    <reserves rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#BookB"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot1">
+    <rdf:type rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Robot"/>
+    <at rdf:resource="http://www.semanticweb.org/umkb/ontologies/2026/library-robot#Room1"/>
+  </owl:NamedIndividual>
+</rdf:RDF>
