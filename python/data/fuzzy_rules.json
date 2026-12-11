@@ -1,0 +1,93 @@
+{
+  "book_collection": [
+    {
+      "if": {
+        "priority": "high",
+        "distance": "near"
+      },
+      "then": "high"
+    },
+    {
+      "if": {
+        "priority": "high",
+        "distance": "medium"
+      },
+      "then": "high"
+    },
+    {
+      "if": {
+        "priority": "high",
+        "distance": "far"
+      },
+      "then": "medium"
+    },
+    {
+      "if": {
+        "priority": "medium",
+        "distance": "near"
+      },
+      "then": "high"
+    },
+    {
+      "if": {
+        "priority": "medium",
+        "distance": "medium"
+      },
+      "then": "medium"
+    },
+    {
+      "if": {
+        "priority": "medium",
+        "distance": "far"
+      },
+      "then": "low"
+    },
+    {
+      "if": {
+        "priority": "low",
+        "distance": "near"
+      },
+      "then": "medium"
+    },
+    {
+      "if": {
+        "priority": "low",
+        "distance": "medium"
+      },
+      "then": "low"
+    },
+    {
+      "if": {
+        "priority": "low",
+        "distance": "far"
+      },
+      "then": "low"
+    }
+  ],
+  "shelf_selection": [
+    {
+      "if": {
+        "capacity": "low"
+      },
+      "then": "suitable"
+    },
+    {
+      "if": {
+        "capacity": "medium"
+      },
+      "then": "acceptable"
+    },
+    {
+      "if": {
+        "capacity": "almost_full"
+      },
+      "then": "avoid"
+    },
+    {
+      "if": {
+        "capacity": "full"
+      },
+      "then": "avoid"
+    }
+  ]
+}

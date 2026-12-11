@@ -1,0 +1,34 @@
+[
+  {
+    "if": ["OnTable"],
+    "then": "NeedsSorting"
+  },
+  {
+    "if": ["NeedsSorting"],
+    "then": "RequiresCollection"
+  },
+  {
+    "if": ["Borrowed"],
+    "then": "Unavailable"
+  },
+  {
+    "if": ["ReservedFor"],
+    "then": "Reserved"
+  },
+  {
+    "if": ["OnShelf", "NotBorrowed", "NotReserved"],
+    "then": "Available"
+  },
+  {
+    "if": ["InLibrary", "RobotAtBook", "EmptyHanded", "NotBorrowed"],
+    "then": "CanPickUp"
+  },
+  {
+    "if": ["RequiresCollection", "CanPickUp"],
+    "then": "ReadyToSort"
+  },
+  {
+    "if": ["Holding", "RobotAtShelf"],
+    "then": "CanPlace"
+  }
+]
