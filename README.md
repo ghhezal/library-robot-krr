@@ -1,4 +1,4 @@
-# Library Robot — KRR Practical Work N°2
+# Library Robot - KRR Practical Work N°2
 
 Ontology-based, fuzzy, and symbolic (forward/backward chaining) reasoning system for an autonomous library robot.
 
